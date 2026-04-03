@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard IA - Gestión Empresarial</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- SweetAlert2 -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <style>
+        * {
+            font-family: 'Inter', sans-serif;
+        }
+        
+        .gradient-bg {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        
+        .chat-container {
+            height: calc(100vh - 200px);
+            max-height: 600px;
+        }
+        
+        .chat-messages {
+            height: calc(100% - 80px);
+            overflow-y: auto;
+        }
+        
+        .message-user {
+            background: #667eea;
+            color: white;
+        }
+        
+        .message-ai {
+            background: #f3f4f6;
+            color: #1f2937;
+        }
+        
+        .table-container {
+            overflow-x: auto;
+        }
+        
+        .stat-card {
+            transition: transform 0.3s ease;
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .sidebar-link {
+            transition: all 0.3s ease;
+        }
+        
+        .sidebar-link:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+        
+        .sidebar-link.active {
+            background: rgba(255, 255, 255, 0.2);
+            border-left: 4px solid white;
+        }
+        
+        /* Scrollbar personalizado */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: #888;
+            border-radius: 4px;
+        }
+        
+        ::-webkit-scrollbar-thumb:hover {
+            background: #555;
+        }
+
+        .typing-indicator {
+            display: inline-flex;
+            gap: 4px;
+        }
+
+        .typing-indicator span {
+            width: 8px;
+            height: 8px;
+            background: #667eea;
+            border-radius: 50%;
+            animation: typing 1.4s infinite;
+        }
+
+        .typing-indicator span:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+
+        .typing-indicator span:nth-child(3) {
+            animation-delay: 0.4s;
+        }
+
+        @keyframes typing {
+            0%, 60%, 100% {
+                transform: translateY(0);
+            }
+            30% {
+                transform: translateY(-10px);
+            }
+        }
+    </style>
+</head>
+<body class="bg-gray-100">
+    
+    <div class="flex h-screen overflow-hidden">
+        
+        <!-- Sidebar -->
+        <aside class="w-64 gradient-bg text-white flex-shrink-0">
+            <div class="p-6">
+                <h1 class="text-2xl font-bold flex items-center gap-2">
+                    <i class="fas fa-robot"></i>
+                    Dashboard IA
+                </h1>
+                <p class="text-sm opacity-80 mt-1">Gestión Inteligente</p>
+            </div>
+            
+            <nav class="mt-6">
+                <a href="#" class="sidebar-link active flex items-center gap-3 px-6 py-3" data-section="dashboard" onclick="showSection('dashboard')">
+                    <i class="fas fa-home"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a href="#" class="sidebar-link flex items-center gap-3 px-6 py-3" data-section="productos" onclick="showSection('productos')">
+                    <i class="fas fa-box"></i>
+                    <span>Productos</span>
+                </a>
+                <a href="#" class="sidebar-link flex items-center gap-3 px-6 py-3" data-section="ventas" onclick="showSection('ventas')">
+                    <i class="fas fa-shopping-cart"></i>
+                    <span>Ventas</span>
+                </a>
+                <a href="#" class="sidebar-link flex items-center gap-3 px-6 py-3" data-section="inventario" onclick="showSection('inventario')">
+                    <i class="fas fa-warehouse"></i>
+                    <span>Inventario</span>
+                </a>
+                <a href="#" class="sidebar-link flex items-center gap-3 px-6 py-3" data-section="logistica" onclick="showSection('logistica')">
+                    <i class="fas fa-truck"></i>
+                    <span>Logística</span>
+                </a>
+                <a href="#" class="sidebar-link flex items-center gap-3 px-6 py-3" data-section="reportes" onclick="showSection('reportes')">
+                    <i class="fas fa-chart-bar"></i>
+                    <span>Reportes</span>
+                </a>
+                <a href="#" class="sidebar-link flex items-center gap-3 px-6 py-3" data-section="chat" onclick="showSection('chat')">
+                    <i class="fas fa-comments"></i>
+                    <span>Chat IA</span>
+                </a>
+            </nav>
+            
+            <div class="absolute bottom-0 w-64 p-6 border-t border-white border-opacity-20">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-full bg-white bg-opacity-20 flex items-center justify-center">
+                        <i class="fas fa-user"></i>
+                    </div>
+                    <div>
+                        <p class="font-semibold text-sm">Usuario Admin</p>
+                        <p class="text-xs opacity-70">admin@dashboard.com</p>
+                    </div>
+                </div>
+            </div>
+        </aside>
+        
+        <!-- Main Content -->
+        <main class="flex-1 overflow-y-auto">
+            
+            <!-- Header -->
+            <header class="bg-white shadow-sm px-8 py-4">
+                <div class="flex justify-between items-center">
+                    <div>
+                        <h2 id="page-title" class="text-2xl font-bold text-gray-800">Dashboard</h2>
+                        <p class="text-gray-500 text-sm">Vista general del sistema</p>
+                    </div>
+                    <div class="flex items-center gap-4">
+                        <button class="p-2 rounded-lg hover:bg-gray-100" onclick="loadStats()">
+                            <i class="fas fa-sync-alt text-gray-600"></i>
+                        </button>
+                        <button class="p-2 rounded-lg hover:bg-gray-100">
+                            <i class="fas fa-bell text-gray-600"></i>
+                        </button>
+                    </div>
+                </div>
+            </header>
+            
+            <!-- Content Area -->
+            <div class="p-8">
+                
+                <!-- Dashboard Section -->
+                <div id="section-dashboard" class="content-section">
+                    
+                    <!-- Stats Cards -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                        <div class="stat-card bg-white rounded-xl shadow-lg p-6">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <p class="text-gray-500 text-sm font-medium">Total Productos</p>
+                                    <h3 id="stat-productos" class="text-3xl font-bold text-gray-800 mt-2">0</h3>
+                                </div>
+                                <div class="w-14 h-14 bg-blue-100 rounded-full flex items-center justify-center">
+                                    <i class="fas fa-box text-blue-600 text-2xl"></i>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="stat-card bg-white rounded-xl shadow-lg p-6">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <p class="text-gray-500 text-sm font-medium">Total Ventas</p>
+                                    <h3 id="stat-ventas" class="text-3xl font-bold text-gray-800 mt-2">0</h3>
+                                </div>
+                                <div class="w-14 h-14 bg-green-100 rounded-full flex items-center justify-center">
+                                    <i class="fas fa-shopping-cart text-green-600 text-2xl"></i>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="stat-card bg-white rounded-xl shadow-lg p-6">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <p class="text-gray-500 text-sm font-medium">Monto Ventas</p>
+                                    <h3 id="stat-monto" class="text-3xl font-bold text-gray-800 mt-2">$0</h3>
+                                </div>
+                                <div class="w-14 h-14 bg-purple-100 rounded-full flex items-center justify-center">
+                                    <i class="fas fa-dollar-sign text-purple-600 text-2xl"></i>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="stat-card bg-white rounded-xl shadow-lg p-6">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <p class="text-gray-500 text-sm font-medium">Stock Bajo</p>
+                                    <h3 id="stat-stock-bajo" class="text-3xl font-bold text-gray-800 mt-2">0</h3>
+                                </div>
+                                <div class="w-14 h-14 bg-red-100 rounded-full flex items-center justify-center">
+                                    <i class="fas fa-exclamation-triangle text-red-600 text-2xl"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Charts -->
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        <div class="bg-white rounded-xl shadow-lg p-6">
+                            <h3 class="text-lg font-bold text-gray-800 mb-4">Productos Recientes</h3>
+                            <div id="productos-list" class="space-y-3">
+                                <!-- Se llena dinámicamente -->
+                            </div>
+                        </div>
+                        
+                        <div class="bg-white rounded-xl shadow-lg p-6">
+                            <h3 class="text-lg font-bold text-gray-800 mb-4">Ventas Recientes</h3>
+                            <div id="ventas-list" class="space-y-3">
+                                <!-- Se llena dinámicamente -->
+                            </div>
+                        </div>
+                    </div>
+                    
+                </div>
+                
+                <!-- Productos Section -->
+                <div id="section-productos" class="content-section hidden">
+                    <div class="bg-white rounded-xl shadow-lg p-6">
+                        <div class="flex justify-between items-center mb-6">
+                            <h3 class="text-xl font-bold text-gray-800">Lista de Productos</h3>
+                            <button onclick="showAddProductModal()" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg flex items-center gap-2">
+                                <i class="fas fa-plus"></i>
+                                Nuevo Producto
+                            </button>
+                        </div>
+                        <div class="table-container">
+                            <table class="w-full" id="productos-table">
+                                <thead class="bg-gray-50">
+                                    <tr>
+                                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">ID</th>
+                                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Nombre</th>
+                                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Categoría</th>
+                                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Precio</th>
+                                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Stock</th>
+                                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Acciones</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="productos-tbody" class="bg-white divide-y divide-gray-200">
+                                    <!-- Se llena dinámicamente -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Ventas Section -->
+                <div id="section-ventas" class="content-section hidden">
+                    <div class="bg-white rounded-xl shadow-lg p-6">
+                        <div class="flex justify-between items-center mb-6">
+                            <h3 class="text-xl font-bold text-gray-800">Registro de Ventas</h3>
+                            <button onclick="showAddVentaModal()" class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg flex items-center gap-2">
+                                <i class="fas fa-plus"></i>
+                                Nueva Venta
+                            </button>
+                        </div>
+                        <div class="table-container">
+                            <table class="w-full" id="ventas-table">
+                                <thead class="bg-gray-50">
+                                    <tr>
+                                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">ID</th>
+                                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Producto</th>
+                                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Cliente</th>
+                                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Cantidad</th>
+                                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Total</th>
+                                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Fecha</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="ventas-tbody" class="bg-white divide-y divide-gray-200">
+                                    <!-- Se llena dinámicamente -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Inventario Section -->
+                <div id="section-inventario" class="content-section hidden">
+                    <div class="bg-white rounded-xl shadow-lg p-6">
+                        <h3 class="text-xl font-bold text-gray-800 mb-6">Control de Inventario</h3>
+                        <div class="table-container">
+                            <table class="w-full">
+                                <thead class="bg-gray-50">
+                                    <tr>
+                                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">ID</th>
+                                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Producto</th>
+                                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Ubicación</th>
+                                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Cantidad</th>
+                                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Última Actualización</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="inventario-tbody" class="bg-white divide-y divide-gray-200">
+                                    <!-- Se llena dinámicamente -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Logística Section -->
+                <div id="section-logistica" class="content-section hidden">
+                    <div class="bg-white rounded-xl shadow-lg p-6">
+                        <h3 class="text-xl font-bold text-gray-800 mb-6">Gestión Logística</h3>
+                        <div class="table-container">
+                            <table class="w-full">
+                                <thead class="bg-gray-50">
+                                    <tr>
+                                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">ID</th>
+                                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Producto</th>
+                                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Tipo</th>
+                                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Origen</th>
+                                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Destino</th>
+                                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Estado</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="logistica-tbody" class="bg-white divide-y divide-gray-200">
+                                    <!-- Se llena dinámicamente -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Reportes Section -->
+                <div id="section-reportes" class="content-section hidden">
+                    <div class="grid grid-cols-1 lg:grid-cols-4 gap-6 mb-6">
+                        <div class="bg-white rounded-xl shadow-lg p-6">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <p class="text-gray-500 text-sm font-medium">Total Productos</p>
+                                    <h3 id="rep-total-productos" class="text-2xl font-bold text-gray-800 mt-2">0</h3>
+                                </div>
+                                <div class="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center">
+                                    <i class="fas fa-box text-blue-600 text-xl"></i>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="bg-white rounded-xl shadow-lg p-6">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <p class="text-gray-500 text-sm font-medium">Total Ventas</p>
+                                    <h3 id="rep-total-ventas" class="text-2xl font-bold text-gray-800 mt-2">0</h3>
+                                </div>
+                                <div class="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center">
+                                    <i class="fas fa-shopping-cart text-green-600 text-xl"></i>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="bg-white rounded-xl shadow-lg p-6">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <p class="text-gray-500 text-sm font-medium">Monto Ventas</p>
+                                    <h3 id="rep-monto-ventas" class="text-2xl font-bold text-gray-800 mt-2">$0</h3>
+                                </div>
+                                <div class="w-12 h-12 bg-purple-100 rounded-full flex items-center justify-center">
+                                    <i class="fas fa-dollar-sign text-purple-600 text-xl"></i>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="bg-white rounded-xl shadow-lg p-6">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <p class="text-gray-500 text-sm font-medium">Valor Inventario</p>
+                                    <h3 id="rep-valor-inventario" class="text-2xl font-bold text-gray-800 mt-2">$0</h3>
+                                </div>
+                                <div class="w-12 h-12 bg-yellow-100 rounded-full flex items-center justify-center">
+                                    <i class="fas fa-warehouse text-yellow-600 text-xl"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        <div class="bg-white rounded-xl shadow-lg p-6">
+                            <h3 class="text-lg font-bold text-gray-800 mb-4">Ventas por Producto</h3>
+                            <div class="table-container">
+                                <table class="w-full">
+                                    <thead class="bg-gray-50">
+                                        <tr>
+                                            <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">Producto</th>
+                                            <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">Cantidad</th>
+                                            <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">Total</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="rep-ventas-producto-tbody" class="divide-y divide-gray-200">
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                        
+                        <div class="bg-white rounded-xl shadow-lg p-6">
+                            <h3 class="text-lg font-bold text-gray-800 mb-4">Inventario por Categoría</h3>
+                            <div class="table-container">
+                                <table class="w-full">
+                                    <thead class="bg-gray-50">
+                                        <tr>
+                                            <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">Categoría</th>
+                                            <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">Productos</th>
+                                            <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">Stock</th>
+                                            <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">Valor</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="rep-inventario-categoria-tbody" class="divide-y divide-gray-200">
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="mt-6 bg-white rounded-xl shadow-lg p-6">
+                        <h3 class="text-lg font-bold text-gray-800 mb-4">Top Clientes</h3>
+                        <div class="table-container">
+                            <table class="w-full">
+                                <thead class="bg-gray-50">
+                                    <tr>
+                                        <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">Cliente</th>
+                                        <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">Compras</th>
+                                        <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">Total Comprado</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="rep-clientes-tbody" class="divide-y divide-gray-200">
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Chat IA Section -->
+                <div id="section-chat" class="content-section hidden">
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                        
+                        <!-- Chat Area -->
+                        <div class="lg:col-span-2 bg-white rounded-xl shadow-lg">
+                            <div class="p-6 border-b">
+                                <h3 class="text-xl font-bold text-gray-800 flex items-center gap-2">
+                                    <i class="fas fa-robot text-purple-600"></i>
+                                    Asistente IA
+                                </h3>
+                                <p class="text-sm text-gray-500 mt-1">Pregunta sobre tus datos o solicita reportes</p>
+                            </div>
+                            
+                            <div class="chat-container">
+                                <div id="chat-messages" class="chat-messages p-6 space-y-4">
+                                    <div class="message-ai rounded-lg p-4 max-w-md">
+                                        <p class="text-sm">👋 ¡Hola! Soy tu asistente inteligente. Puedo ayudarte con:</p>
+                                        <ul class="text-sm mt-2 space-y-1 ml-4">
+                                            <li>• Consultar productos, ventas o inventario</li>
+                                            <li>• Generar reportes y estadísticas</li>
+                                            <li>• Crear registros automáticamente</li>
+                                            <li>• Analizar tendencias y patrones</li>
+                                        </ul>
+                                        <p class="text-sm mt-2">¿En qué puedo ayudarte?</p>
+                                    </div>
+                                </div>
+                                
+                                <div class="p-6 border-t">
+                                    <form id="chat-form" class="flex gap-2">
+                                        <input 
+                                            type="text" 
+                                            id="chat-input" 
+                                            class="flex-1 px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500"
+                                            placeholder="Escribe tu pregunta o comando..."
+                                            autocomplete="off"
+                                        >
+                                        <button 
+                                            type="submit" 
+                                            class="bg-purple-600 hover:bg-purple-700 text-white px-6 py-3 rounded-lg flex items-center gap-2"
+                                        >
+                                            <i class="fas fa-paper-plane"></i>
+                                            Enviar
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Sugerencias -->
+                        <div class="bg-white rounded-xl shadow-lg p-6">
+                            <h4 class="font-bold text-gray-800 mb-4">Ejemplos de consultas:</h4>
+                            <div class="space-y-2">
+                                <button onclick="sendChatMessage('Muestra todos los productos')" class="w-full text-left px-4 py-3 bg-gray-50 hover:bg-gray-100 rounded-lg text-sm transition">
+                                    <i class="fas fa-chevron-right text-purple-600 mr-2"></i>
+                                    Muestra todos los productos
+                                </button>
+                                <button onclick="sendChatMessage('¿Cuáles productos tienen stock bajo?')" class="w-full text-left px-4 py-3 bg-gray-50 hover:bg-gray-100 rounded-lg text-sm transition">
+                                    <i class="fas fa-chevron-right text-purple-600 mr-2"></i>
+                                    ¿Cuáles tienen stock bajo?
+                                </button>
+                                <button onclick="sendChatMessage('Reporte de ventas del último mes')" class="w-full text-left px-4 py-3 bg-gray-50 hover:bg-gray-100 rounded-lg text-sm transition">
+                                    <i class="fas fa-chevron-right text-purple-600 mr-2"></i>
+                                    Reporte de ventas del mes
+                                </button>
+                                <button onclick="sendChatMessage('Productos más vendidos')" class="w-full text-left px-4 py-3 bg-gray-50 hover:bg-gray-100 rounded-lg text-sm transition">
+                                    <i class="fas fa-chevron-right text-purple-600 mr-2"></i>
+                                    Productos más vendidos
+                                </button>
+                                <button onclick="sendChatMessage('Total de ventas por categoría')" class="w-full text-left px-4 py-3 bg-gray-50 hover:bg-gray-100 rounded-lg text-sm transition">
+                                    <i class="fas fa-chevron-right text-purple-600 mr-2"></i>
+                                    Ventas por categoría
+                                </button>
+                                <button onclick="sendChatMessage('Crea un producto llamado Monitor Samsung 32 pulgadas a $450 con stock de 25 en categoría Electrónica')" class="w-full text-left px-4 py-3 bg-gray-50 hover:bg-gray-100 rounded-lg text-sm transition">
+                                    <i class="fas fa-chevron-right text-purple-600 mr-2"></i>
+                                    Crear un producto nuevo
+                                </button>
+                            </div>
+                        </div>
+                        
+                    </div>
+                </div>
+                
+            </div>
+            
+        </main>
+        
+    </div>
+    
+    <script src="/static/js/app.js"></script>
+    
+</body>
+</html>
